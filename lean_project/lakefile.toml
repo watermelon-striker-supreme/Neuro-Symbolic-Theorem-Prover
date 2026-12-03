@@ -1,0 +1,10 @@
+name = "pantograph_project"
+version = "0.1.0"
+defaultTargets = ["pantograph_project"]
+
+[[lean_lib]]
+name = "PantographProject"
+
+[[lean_exe]]
+name = "pantograph_project"
+root = "Main"
