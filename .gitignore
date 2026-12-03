@@ -28,3 +28,11 @@ logs/
 # IDE and OS files
 .vscode/
 .DS_Store
+
+# Ignore data files and weights
+data/
+*.pth
+*.pt
+generated_data/
+generated_data_neural/
+logs/
