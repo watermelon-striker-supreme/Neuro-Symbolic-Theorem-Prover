@@ -1,0 +1,30 @@
+# Python bytecode and caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual environments & Caches
+.venv/
+env/
+.uv_cache/
+.env
+
+# PyTorch weights and large model files
+*.pth
+*.pt
+data/policy_weights.pth
+
+# Generated datasets and logs
+generated_data/
+generated_data_neural/
+grammar_anomaly/
+logs/
+
+# IDE and OS files
+.vscode/
+.DS_Store
