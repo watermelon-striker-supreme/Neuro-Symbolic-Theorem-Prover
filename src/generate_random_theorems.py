@@ -103,12 +103,12 @@ def generate_tautology(depth=2):
     r = generate_tautology(depth - 1)
     
     def wrap(s):
-        # If the sub-formula contains spaces, arrows, or logic operators, wrap it in parens
+                                                                                           
         if any(op in s for op in ("->", "/\\", "\\/", "Not", " ")):
             return f"({s})"
         return s
     
-    # Replace the template variables with the generated formulas
+                                                                
     result = template.replace("P", wrap(p)).replace("Q", wrap(q)).replace("R", wrap(r))
     return result
 

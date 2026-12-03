@@ -8,9 +8,9 @@ import torch.nn as nn
 import math
 from pantograph.server import Server
 from collections import deque
-import itertools # Add this at the top of your file
+import itertools                                   
 
-# Import model and vocab setup from train_policy
+                                                
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 with open(os.path.join(BASE_DIR, "data", "vocab.json"), "r") as f:
@@ -36,7 +36,7 @@ class PolicyNetwork(nn.Module):
         pooled = torch.max(conv_out, dim=2)[0]
         return self.fc(pooled)
 
-# Load the trained model
+                        
 model = PolicyNetwork(vocab_size=len(word2idx), embed_dim=32, hidden_dim=64, action_size=len(action2idx))
 model.load_state_dict(torch.load(os.path.join(BASE_DIR, "data", "policy_weights.pth")))
 model.eval()
@@ -60,7 +60,7 @@ def get_neural_probs(state_str):
         if i in idx2action:
             probs_dict[idx2action[i]] = prob.item()
             
-    # Give a baseline probability to basic tactics just in case
+                                                               
     fallback_tactics = ["intros", "assumption", "rfl", "exfalso", "contradiction", "left", "right", "constructor"]
     for t in fallback_tactics:
         if t not in probs_dict:
@@ -110,15 +110,15 @@ def generate_tactics(state):
 def find_proof_neural(server, theorem_prop, max_depth=15):
     initial_state = server.goal_start(theorem_prop)
     
-    # Create a counter to break ties between identical probabilities/depths
+                                                                           
     tie_breaker = itertools.count()
     
-    # Priority Queue: stores (-cumulative_log_prob, depth, tie_breaker, state, action_path, state_path)
+                                                                                                       
     pq = [(0.0, 0, next(tie_breaker), initial_state, [], [])]
     visited = {str(initial_state)}
     
     while pq:
-        # Include the tie_breaker in the unpacking (we don't actually use it)
+                                                                             
         neg_log_prob, depth, _, current_state, action_path, state_path = heapq.heappop(pq)
         
         if current_state.is_solved:
@@ -152,7 +152,7 @@ def find_proof_neural(server, theorem_prop, max_depth=15):
                 prob = neural_probs.get(tactic, 0.001) 
                 new_neg_log_prob = neg_log_prob - math.log(prob + 1e-9)
                 
-                # Push with the tie_breaker
+                                           
                 heapq.heappush(pq, (new_neg_log_prob, depth + 1, next(tie_breaker), new_state, action_path + [tactic], state_path + [state_str]))
                 
             except Exception:
@@ -187,9 +187,9 @@ if __name__ == "__main__":
     server = Server()
     results = []
     
-    # Generate 10 complex theorems
+                                  
     for i in range(10):
-        # INCREASE DEPTH to 3 to force harder theorems
+                                                      
         inner_formula = generate_tautology(depth=random.randint(2, 3))
         theorem = f"forall (A B C D E : Prop), {inner_formula}"
         

@@ -6,15 +6,15 @@ import os
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# 1. Load the JSON data
+                       
 with open(os.path.join(BASE_DIR, "data", "massive_training_set.json"), "r") as f:
     raw_data = json.load(f)
 
-# 2. Build Vocabulary
+                     
 all_states = []
 all_actions = []
 
-# FIXED: Iterate directly over raw_data because it is already flat
+                                                                  
 for step in raw_data:
     all_states.append(step["state"])
     all_actions.append(step["action"])
@@ -28,14 +28,14 @@ for s in all_states:
 for a in all_actions:
     vocab.update(tokenize(a))
 
-# Create word-to-index and index-to-word mappings
+                                                 
 word2idx = {word: i for i, word in enumerate(vocab.keys())}
 word2idx["<PAD>"] = len(word2idx)
 word2idx["<UNK>"] = len(word2idx)
 
-# 3. Define the Dataset
+                       
 class ProofDataset(Dataset):
-    def __init__(self, data, word2idx, max_seq_len=100): # Increased max_seq_len because states are longer now
+    def __init__(self, data, word2idx, max_seq_len=100):                                                      
         self.data = data
         self.word2idx = word2idx
         self.max_seq_len = max_seq_len
@@ -61,19 +61,19 @@ class ProofDataset(Dataset):
         
         return torch.tensor(state_indices), torch.tensor(action_idx)
 
-# FIXED: flat_data is just raw_data now
+                                       
 dataset = ProofDataset(raw_data, word2idx)
-dataloader = DataLoader(dataset, batch_size=32, shuffle=True) # Increased batch size
+dataloader = DataLoader(dataset, batch_size=32, shuffle=True)                       
 
 print(f"Vocabulary Size: {len(word2idx)}")
 print(f"Action Space Size: {len(dataset.action2idx)}")
 print(f"Total Training Examples: {len(dataset)}")
 
-# Save the vocab for later use during inference
+                                               
 with open(os.path.join(BASE_DIR, "data", "vocab.json"), "w") as f:
     json.dump({"word2idx": word2idx, "action2idx": dataset.action2idx}, f)
 
-# Test a batch
+              
 for states, actions in dataloader:
     print("\n--- SAMPLE BATCH ---")
     print("State Tensor Shape:", states.shape)

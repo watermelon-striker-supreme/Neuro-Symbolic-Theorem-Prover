@@ -7,10 +7,10 @@ import time
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Import your new neural_search from neural_atp
+                                               
 from neural_atp import neural_search, word2idx, action2idx
 
-# Redefine the Big Brain model so it can load the weights
+                                                         
 class PolicyNetwork(nn.Module):
     def __init__(self, vocab_size, embed_dim, hidden_dim, action_size):
         super(PolicyNetwork, self).__init__()
@@ -25,7 +25,7 @@ class PolicyNetwork(nn.Module):
         pooled = torch.max(conv_out, dim=2)[0]
         return self.fc(pooled)
 
-# A list of theorems to test
+                            
 HOLDOUT_THEOREMS = [
     "forall (A B : Prop), A \\/ B -> B \\/ A",
     "forall (A B C : Prop), (A -> B) -> (B -> C) -> A -> C",

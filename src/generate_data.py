@@ -16,13 +16,13 @@ def generate_tactics(state):
         if t not in tactics:
             tactics.append(t)
             
-    # 1. Structural tactics
+                           
     add("intros")
     for i in range(1, 6):
         add(f"intro h{i}")
     add("assumption")
     
-    # 2. Target-dependent tactics
+                                 
     if "=" in target:
         add("rfl")
     if any(op in target for op in ("∧", "/\\", "↔", "<->")):
@@ -32,19 +32,19 @@ def generate_tactics(state):
         add("left")
         add("right")
         
-    # 3. Rename inaccessible names (the dagger ✝ problem)
+                                                         
     add("rename_i h1")
     add("rename_i h1 h2")
     add("rename_i h1 h2 h3")
     add("rename_i h1 h2 h3 h4")
     add("rename_i h1 h2 h3 h4 h5")
     
-    # 4. Hypothesis-dependent tactics
+                                     
     for variable in goal.variables:
         hyp_name = variable.name
         hyp_type = str(variable.t)
         
-        # Skip inaccessible names and Prop types
+                                                
         if not hyp_name or hyp_type == "Prop" or "✝" in hyp_name:
             continue
             
@@ -52,7 +52,7 @@ def generate_tactics(state):
             add(f"apply {hyp_name}")
         add(f"exact {hyp_name}")
         
-        # Conjunctions and Disjunctions (using rcases is cleaner than cases)
+                                                                            
         if any(op in hyp_type for op in ("∧", "/\\")):
             add(f"rcases {hyp_name} with ⟨hA, hB⟩")
             add(f"cases {hyp_name}")
@@ -136,7 +136,7 @@ def main():
         print(f"[{i+1}/{len(theorems)}] Searching for proof of: {thm}")
         start_time = time.time()
         
-        trajectory, stats = find_proof(server, thm, max_depth=14) # Increased depth slightly to accommodate rename_i steps
+        trajectory, stats = find_proof(server, thm, max_depth=14)                                                         
         
         if trajectory:
             time_taken = time.time() - start_time

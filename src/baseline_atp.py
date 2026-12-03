@@ -13,23 +13,23 @@ def generate_tactics(state):
     goal = state.goals[0]
     goal_str = str(goal)
     
-    # 1. Parse hypotheses from the printed string
+                                                 
     for line in goal_str.split('\n'):
         if ' : ' in line and '⊢' not in line:
             parts = line.split(' : ')
             hyp_name = parts[0].strip()
             hyp_type = parts[1].strip()
             
-            # If the hypothesis is a function (A -> B), we can apply it
+                                                                       
             if "→" in hyp_type or "->" in hyp_type:
                 tactics.append(f"apply {hyp_name}")
-            # We can always try to use the hypothesis directly
+                                                              
             tactics.append(f"exact {hyp_name}")
 
-    # 2. Always try basic structural tactics
+                                            
     tactics.extend(["intro", "intro A B h1 h2", "assumption", "constructor", "split", "rfl"])
     
-    # Remove duplicates and return
+                                  
     return list(set(tactics))
 
 def baseline_atp():
@@ -53,7 +53,7 @@ def baseline_atp():
         current_state, path = queue.popleft()
         states_explored += 1
         
-        # Check for victory
+                           
         if current_state.is_solved:
             print("\n>>> PROOF FOUND! <<<")
             for i, step in enumerate(path):
@@ -65,7 +65,7 @@ def baseline_atp():
         if len(path) >= max_depth:
             continue
             
-        # State hashing to prevent loops
+                                        
         state_hash = str(current_state.goals)
         if state_hash in visited:
             continue
@@ -75,11 +75,11 @@ def baseline_atp():
         
         for tactic in candidate_tactics:
             try:
-                # Ask Lean to apply the tactic
+                                              
                 new_state = server.goal_tactic(current_state, tactic=tactic)
                 queue.append((new_state, path + [tactic]))
             except Exception:
-                # If Lean throws an error (invalid tactic), ignore it and try the next one
+                                                                                          
                 pass
                 
     print(">>> FAILED TO FIND PROOF WITHIN DEPTH LIMIT <<<")

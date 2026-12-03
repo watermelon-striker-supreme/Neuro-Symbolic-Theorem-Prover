@@ -5,10 +5,10 @@ from torch.utils.data import Dataset, DataLoader
 import json
 import os
 
-# Dynamically find the root directory of the project
+                                                    
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Load the data using the absolute path
+                                       
 with open(os.path.join(BASE_DIR, "data", "massive_training_set.json"), "r") as f:
     raw_data = json.load(f)
 with open(os.path.join(BASE_DIR, "data", "vocab.json"), "r") as f:
@@ -44,38 +44,38 @@ class ProofDataset(Dataset):
         action_idx = self.action2idx[step["action"]]
         return torch.tensor(state_indices), torch.tensor(action_idx)
 
-# Since raw_data is already a flat list of steps, we use it directly
+                                                                    
 dataset = ProofDataset(raw_data, word2idx, action2idx)
 dataloader = DataLoader(dataset, batch_size=4, shuffle=True)
 
-# 2. Define the Neural Network
+                              
 class PolicyNetwork(nn.Module):
     def __init__(self, vocab_size, embed_dim, hidden_dim, action_size):
         super(PolicyNetwork, self).__init__()
         self.embedding = nn.Embedding(vocab_size, embed_dim, padding_idx=word2idx["<PAD>"])
         
-        # We use a simple 1D Convolution to look at local chunks of the state text, 
-        # which is faster and better for tiny datasets than a full Transformer.
+                                                                                    
+                                                                               
         self.conv = nn.Conv1d(in_channels=embed_dim, out_channels=hidden_dim, kernel_size=3, padding=1)
         
         self.fc = nn.Linear(hidden_dim, action_size)
 
     def forward(self, x):
-        # x shape: [batch_size, seq_len]
-        embedded = self.embedding(x) # [batch_size, seq_len, embed_dim]
+                                        
+        embedded = self.embedding(x)                                   
         
-        # Conv1d expects [batch_size, channels, seq_len]
+                                                        
         embedded = embedded.permute(0, 2, 1) 
         
         conv_out = torch.relu(self.conv(embedded))
         
-        # Global max pooling to get the most important features
-        pooled = torch.max(conv_out, dim=2)[0] # [batch_size, hidden_dim]
+                                                               
+        pooled = torch.max(conv_out, dim=2)[0]                           
         
-        logits = self.fc(pooled) # [batch_size, action_size]
+        logits = self.fc(pooled)                            
         return logits
 
-# 3. Training Loop
+                  
 def train():
     vocab_size = len(word2idx)
     action_size = len(action2idx)
@@ -102,8 +102,8 @@ def train():
             
     print("\n--- TRAINING COMPLETE ---")
     
-    # Test the model on the first state
-    test_state = dataset[0][0].unsqueeze(0) # Add batch dimension
+                                       
+    test_state = dataset[0][0].unsqueeze(0)                      
     with torch.no_grad():
         prediction = model(test_state)
         predicted_action_idx = torch.argmax(prediction, dim=1).item()

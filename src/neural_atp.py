@@ -7,7 +7,7 @@ import json
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# 1. Load Vocab and Rebuild Model
+                                 
 with open(os.path.join(BASE_DIR, "data", "vocab.json"), "r") as f:
     vocab_data = json.load(f)
 word2idx = vocab_data["word2idx"]
@@ -31,7 +31,7 @@ class PolicyNetwork(nn.Module):
         pooled = torch.max(conv_out, dim=2)[0]
         return self.fc(pooled)
 
-# 2. Load the trained weights
+                             
 model = PolicyNetwork(vocab_size=len(word2idx), embed_dim=32, hidden_dim=64, action_size=len(action2idx))
 model.load_state_dict(torch.load(os.path.join(BASE_DIR, "data", "policy_weights.pth")))
 model.eval()
@@ -41,7 +41,7 @@ def get_neural_tactics(state_str):
     tokens = tokenize(state_str)
     indices = [word2idx.get(t, word2idx["<UNK>"]) for t in tokens]
     
-    # Pad to 50
+               
     if len(indices) < 50:
         indices += [word2idx["<PAD>"]] * (50 - len(indices))
     else:
@@ -53,7 +53,7 @@ def get_neural_tactics(state_str):
         logits = model(tensor_input)
         probs = torch.softmax(logits, dim=1)[0]
         
-    # Get the top 3 predictions from the model
+                                              
     top_probs, top_indices = torch.topk(probs, k=min(3, len(action2idx)))
     
     tactics = []
@@ -61,11 +61,11 @@ def get_neural_tactics(state_str):
         idx = top_indices[i].item()
         tactics.append(idx2action[idx])
         
-    # Always fallback to "intros" just in case the network hasn't learned it yet
+                                                                                
     if "intros" not in tactics:
         tactics.append("intros")
         
-    # Add incremental hypothesis intros so it can unpack multiple variables
+                                                                           
     for i in range(1, 6):
         intro_tactic = f"intro h{i}"
         if intro_tactic not in tactics:
@@ -89,10 +89,10 @@ def neural_search(server, theorem_prop, max_depth=10):
             
         state_str = str(current_state.goals[0]) if current_state.goals else "No Goals"
         
-        # THE MAGIC: We don't use a hardcoded list. We ask the Neural Net.
+                                                                          
         candidate_tactics = get_neural_tactics(state_str)
         
-        # Always fallback to "intros" just in case the network hasn't learned it yet
+                                                                                    
         if "intros" not in candidate_tactics:
             candidate_tactics.append("intros")
             
@@ -113,7 +113,7 @@ if __name__ == "__main__":
     print("--- STARTING NEURAL ATP ---")
     server = Server()
     
-    # Let's test it on a theorem from our dataset
+                                                 
     theorem = "forall (A B : Prop), A /\\ B -> B /\\ A"
     print(f"Target: {theorem}")
     
